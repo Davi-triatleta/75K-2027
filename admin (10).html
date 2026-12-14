@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>Painel Administrativo | 75K – 2027</title>
+  <meta name="description" content="Painel administrativo de inscrições da prova 75K – 2027.">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg:#080a0a; --panel:#111515; --panel2:#171d1c; --line:#293230;
+      --text:#f3f5f2; --muted:#9ba7a1; --green:#c5f36b; --green2:#9dcc43;
+      --red:#ff7777; --yellow:#f4cc70; --blue:#8fc7ff; --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1240px,calc(100% - 32px));margin:0 auto}
+    .topbar{border-bottom:1px solid var(--line);background:#0c1010;position:sticky;top:0;z-index:10}
+    .topinner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .mark{width:42px;height:42px;border-radius:12px;background:var(--green);color:#101510;display:grid;place-items:center;font-weight:900;font-size:18px}
+    .brand strong{display:block;letter-spacing:.08em;font-size:14px}
+    .brand small{display:block;color:var(--muted);margin-top:4px;font-size:11px;letter-spacing:.12em}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .user-email{color:var(--muted);font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:11px 15px;font-weight:700}
+    .btn:hover{border-color:#63736b}
+    .btn.primary{background:var(--green);border-color:var(--green);color:#11170b}
+    .btn.primary:hover{background:var(--green2)}
+    .btn.danger{color:#ffd1d1;border-color:#713b3b;background:#281616}
+    .btn.small{padding:8px 10px;font-size:12px}
+    main{padding:30px 0 60px}
+    .page-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+    h1{font-size:clamp(25px,4vw,36px);margin:0;letter-spacing:-.04em}
+    .sub{color:var(--muted);margin:8px 0 0;font-size:14px;line-height:1.5}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+    .stat span{display:block;color:var(--muted);font-size:12px}
+    .stat strong{display:block;font-size:27px;margin-top:9px;letter-spacing:-.04em}
+    .stat.total strong{color:var(--green)}
+    button.stat{text-align:left;color:var(--text);width:100%;font:inherit}
+    button.stat:hover,button.stat:focus-visible{border-color:var(--green2)}
+    button.stat[aria-pressed="true"]{outline:2px solid var(--green2);outline-offset:2px}
+    .stat.pending strong{color:var(--yellow)}.stat.confirmed strong{color:var(--green)}.stat.cancelled strong{color:var(--red)}
+    .stat small{display:block;color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
+    .stat strong{overflow-wrap:anywhere}
+    .stat-note{color:var(--muted);font-size:12px;line-height:1.5;margin:-8px 0 20px}
+    .financial-title{font-size:15px;margin:24px 0 0}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:14px;margin-bottom:14px}
+    .field{background:#090d0c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;outline:none;min-width:0}
+    .field:focus{border-color:var(--green2)}
+    .search{flex:1;min-width:220px}
+    .filter{min-width:175px}
+    .table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+    table{border-collapse:collapse;width:100%;min-width:850px}
+    th,td{text-align:left;padding:14px 15px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+    th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:#151b19}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#171e1b}
+    .num{color:var(--green);font-weight:800}
+    .muted{color:var(--muted)}
+    .status{display:inline-flex;align-items:center;border-radius:99px;padding:6px 9px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+    .status.pendente,.status.pending{color:var(--yellow);background:#382d16}
+    .status.confirmado,.status.confirmed{color:#c9f58a;background:#203019}
+    .status.cancelado,.status.cancelled{color:#ffaaaa;background:#3b1d1d}
+    .empty{padding:38px 18px;text-align:center;color:var(--muted)}
+    .notice{padding:12px 14px;border-radius:10px;margin:0 0 14px;font-size:13px;line-height:1.5;display:none}
+    .notice.error{display:block;background:#351b1b;border:1px solid #713b3b;color:#ffd0d0}
+    .notice.success{display:block;background:#1c2b18;border:1px solid #456333;color:#d9f6bf}
+    .notice.info{display:block;background:#172630;border:1px solid #34566b;color:#c8e8ff}
+    .login-screen{min-height:calc(100vh - 73px);display:grid;place-items:center;padding:28px 0}
+    .login-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px}
+    .login-card h1{font-size:26px}
+    .login-card p{color:var(--muted);font-size:14px;line-height:1.6}
+    .form-row{display:grid;gap:7px;margin:16px 0}
+    label{font-size:12px;color:#c7d0ca;font-weight:700}
+    .form-row .field{width:100%}
+    .wide{width:100%}
+    .hint{font-size:11px!important;color:var(--muted)!important;margin-top:16px!important}
+    .hidden{display:none!important}
+    .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+    .modal-backdrop.open{display:flex}
+    .modal{width:min(760px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #3a4540;border-radius:18px;padding:22px;box-shadow:0 20px 80px #000a}
+    .modal-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:16px}
+    .modal-head h2{margin:0;font-size:22px}
+    .modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .detail{background:#0b100e;border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+    .detail small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+    .detail strong{font-size:13px;overflow-wrap:anywhere}
+    .section-title{font-size:14px;margin:22px 0 10px}
+    .athlete{border:1px solid var(--line);border-radius:12px;padding:14px;margin:9px 0;background:#0b100e}
+    .athlete h3{font-size:14px;margin:0 0 10px}
+    .athlete-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;color:#d8dfda;font-size:12px}
+    .athlete-grid span{color:var(--muted)}
+    .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    .edit-grid .form-row{margin:0}
+    textarea.field{width:100%;min-height:85px;resize:vertical}
+    .modal-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
+    .loading{opacity:.6;pointer-events:none}
+    .footer-note{text-align:center;color:#6f7c75;font-size:11px;margin-top:18px}
+    @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:620px){
+      .wrap{width:min(100% - 22px,1240px)}
+      .topinner{min-height:64px}.user-email{display:none}
+      main{padding-top:22px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}
+      .stat{padding:13px}.stat strong{font-size:23px}
+      .page-title{align-items:flex-start;flex-direction:column}
+      .login-card{padding:22px}
+      .modal{padding:16px}.modal-grid,.edit-grid,.athlete-grid{grid-template-columns:1fr}
+    }
+  
+.ops{margin:28px 0}.ops h2,.ops h3{margin:18px 0 10px}.ops-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ops-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;gap:12px;margin:16px 0}.ops-form label{display:grid;gap:5px}.ops-form input[type=checkbox]{width:18px;height:18px}.ops #opsSearch{margin:10px 0}.ops .table-wrap{margin-bottom:14px}.ops .table-wrap td{white-space:normal;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topinner">
+      <div class="brand">
+        <div class="mark">75</div>
+        <div><strong>75K — 2027</strong><small>PAINEL ADMINISTRATIVO</small></div>
+      </div>
+      <div class="top-actions">
+        <span id="userEmail" class="user-email"></span>
+        <button id="logoutBtn" class="btn small hidden" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="loginScreen" class="login-screen">
+    <div class="wrap" style="display:grid;place-items:center">
+      <div class="login-card">
+        <h1>Acesso administrativo</h1>
+        <p>Entre com o e-mail e a senha cadastrados no Supabase para gerenciar as inscrições da 75K – 2027.</p>
+        <div id="loginNotice" class="notice"></div>
+        <form id="loginForm">
+          <div class="form-row">
+            <label for="loginEmail">E-mail</label>
+            <input id="loginEmail" class="field" type="email" autocomplete="username" required placeholder="seuemail@exemplo.com">
+          </div>
+          <div class="form-row">
+            <label for="loginPassword">Senha</label>
+            <input id="loginPassword" class="field" type="password" autocomplete="current-password" required placeholder="Sua senha do Supabase">
+          </div>
+          <button id="loginBtn" class="btn primary wide" type="submit">Entrar no painel</button>
+        </form>
+        <p class="hint">Acesso restrito. O painel verifica a autorização de administrador no banco de dados.</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="dashboard" class="wrap hidden">
+    <div class="page-title">
+      <div>
+        <h1>Gestão 75K — 3.0</h1>
+        <p class="sub">Gerencie os atletas, equipes e confirmações de pagamento da 75K – 2027.</p>
+      </div>
+      <button id="refreshBtn" class="btn" type="button">↻ Atualizar dados</button>
+    </div>
+    <div id="mainNotice" class="notice"></div>
+    <section class="stats" aria-label="Resumo geral das inscrições">
+      <button class="stat total" type="button" data-status-card="" aria-pressed="true"><span>Total de inscrições (inclui canceladas)</span><strong id="statRegistrations">—</strong><small id="statAthletes">—</small></button>
+      <button class="stat pending" type="button" data-status-card="pending" aria-pressed="false"><span>Pix pendentes</span><strong id="statPending">—</strong><small id="statPendingAthletes">—</small></button>
+      <button class="stat confirmed" type="button" data-status-card="confirmed" aria-pressed="false"><span>Pagamentos confirmados</span><strong id="statConfirmed">—</strong><small id="statConfirmedAthletes">—</small></button>
+      <button class="stat cancelled" type="button" data-status-card="cancelled" aria-pressed="false"><span>Inscrições canceladas</span><strong id="statCancelled">—</strong><small id="statCancelledAthletes">—</small></button>
+    </section>
+    <h2 class="financial-title">Resumo financeiro</h2>
+    <section class="stats" aria-label="Valores por status">
+      <div class="stat total"><span>Valor das inscrições ativas</span><strong id="statActiveAmount">—</strong><small>Confirmadas + pendentes</small></div>
+      <div class="stat pending"><span>Valor aguardando Pix</span><strong id="statPendingAmount">—</strong><small>Inscrições pendentes</small></div>
+      <div class="stat confirmed"><span>Valor de inscrições confirmadas</span><strong id="statConfirmedAmount">—</strong><small>Conforme status no banco</small></div>
+      <div class="stat cancelled"><span>Valor nominal cancelado</span><strong id="statCancelledAmount">—</strong><small>Excluído do total ativo</small></div>
+    </section>
+    <p class="stat-note">Os valores representam o valor cadastrado da inscrição, não uma conciliação bancária. Os indicadores mostram todas as inscrições carregadas; clique em um cartão de status para filtrar a lista.</p>
+
+    <section class="toolbar">
+      <input id="searchInput" class="field search" type="search" placeholder="Buscar por número, atleta, equipe ou CPF...">
+      <select id="statusFilter" class="field filter">
+        <option value="">Todos os status</option>
+        <option value="pending">Pendentes</option>
+        <option value="confirmed">Confirmados</option>
+        <option value="cancelled">Cancelados</option>
+      </select>
+      <select id="modalityFilter" class="field filter">
+        <option value="">Todas as modalidades</option>
+        <option value="Solo">Solo</option>
+        <option value="Dupla">Dupla</option>
+        <option value="Trio">Trio</option>
+        <option value="Quarteto">Quarteto</option>
+      </select>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nº / Data</th><th>Atleta / Equipe</th><th>Modalidade</th>
+            <th>Atletas</th><th>Valor</th><th>Pagamento</th><th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="registrationsBody">
+          <tr><td colspan="7" class="empty">Carregando inscrições...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <section class="ops" id="operations">
+<h2>Central de gestão 3.0</h2><p class="muted" id="opsNotice" role="status">Carregando módulos...</p>
+<nav class="ops-nav" aria-label="Módulos de gestão">
+<button type="button" class="btn" data-ops="overview">Indicadores</button><button type="button" class="btn" data-ops="athletes">Atletas e kits</button><button type="button" class="btn" data-ops="stock">Estoque</button><button type="button" class="btn" data-ops="lots">Lotes</button><button type="button" class="btn" data-ops="audit">Histórico</button><button type="button" class="btn" data-ops="exports">Exportações</button>
+</nav><div id="opsView"></div>
+</section>
+
+    <p class="footer-note">75K – 2027 · Longas Distâncias. Grandes Histórias.</p>
+  </main>
+
+  <div id="detailBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h2 id="detailTitle">Detalhes da inscrição</h2><div id="detailSubtitle" class="sub"></div></div>
+        <button id="closeModalBtn" class="btn small" type="button">Fechar ✕</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Configuração pública do projeto Supabase 75K.
+    // A chave publishable pode ser usada no navegador; nunca coloque aqui uma service_role/secret key.
+    const SUPABASE_URL = 'https://fqvujfbqlqeczncwanwo.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zeEfkWskCLGq7q3htsPQcg_96gG_Yr6';
+
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const $ = (id) => document.getElementById(id);
+    let registrations = [];
+    let athletes = [];
+    let activeRegistration = null;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+      })[char]);
+    }
+    function money(cents) {
+      return (Number(cents || 0) / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+    }
+    function dateTime(value) {
+      if (!value) return '—';
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR');
+    }
+    function dateOnly(value) {
+      if (!value) return '—';
+      const parts = String(value).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+    // Lê os nomes reais das colunas do Supabase e mantém compatibilidade com cadastros antigos.
+    function firstValue(obj, ...keys) {
+      for (const source of [obj, obj?.form_data]) {
+        for (const key of keys) {
+          const value = source?.[key];
+          if (value !== undefined && value !== null && String(value).trim() !== '') return value;
+        }
+      }
+      return null;
+    }
+    function registrationModality(r) {
+      return firstValue(r, 'modality', 'modalidade') || firstValue(r?.form_data, 'modality', 'modalidade') || '—';
+    }
+    function registrationExperience(r) {
+      return firstValue(r, 'experience', 'experiência', 'experiencia') || firstValue(r?.form_data, 'experience', 'experiência', 'experiencia') || '—';
+    }
+    function normalizedStatus(value) {
+      const status = String(value || '').trim().toLowerCase();
+      if (['confirmed', 'confirmado', 'pago'].includes(status)) return 'confirmed';
+      if (['cancelled', 'canceled', 'cancelado', 'cancelada'].includes(status)) return 'cancelled';
+      return 'pending';
+    }
+    function statusLabel(value) {
+      return ({pending:'Pendente', confirmed:'Confirmado', cancelled:'Cancelado'})[normalizedStatus(value)];
+    }
+    function showNotice(target, message, type='info') {
+      const el = $(target);
+      el.className = `notice ${type}`;
+      el.textContent = message;
+    }
+    function hideNotice(target) {
+      const el = $(target);
+      el.className = 'notice';
+      el.textContent = '';
+    }
+    function setLoggedIn(email) {
+      $('loginScreen').classList.add('hidden');
+      $('dashboard').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      $('userEmail').textContent = email || '';
+    }
+    function setLoggedOut() {
+      $('loginScreen').classList.remove('hidden');
+      $('dashboard').classList.add('hidden');
+      $('logoutBtn').classList.add('hidden');
+      $('userEmail').textContent = '';
+    }
+
+    async function verifyAdmin() {
+      const { data, error } = await client.rpc('is_ultra75k_admin');
+      if (error) {
+        throw new Error('Não foi possível verificar seu acesso administrativo. Confira se a função is_ultra75k_admin está disponível para usuários autenticados. Detalhe: ' + error.message);
+      }
+      if (data !== true) throw new Error('Seu usuário está autenticado, mas não está cadastrado como administrador da 75K.');
+    }
+
+    async function enterWithSession(session) {
+      if (!session) { setLoggedOut(); return; }
+      try {
+        await verifyAdmin();
+        setLoggedIn(session.user.email);
+        await loadData();
+      } catch (err) {
+        await client.auth.signOut();
+        setLoggedOut();
+        showNotice('loginNotice', err.message, 'error');
+      }
+    }
+
+    $('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hideNotice('loginNotice');
+      const btn = $('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verificando acesso...';
+      try {
+        const { data, error } = await client.auth.signInWithPassword({
+          email: $('loginEmail').value.trim(),
+          password: $('loginPassword').value
+        });
+        if (error) throw error;
+        await enterWithSession(data.session);
+      } catch (err) {
+        showNotice('loginNotice', err.message || 'Não foi possível entrar.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no painel';
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      await client.auth.signOut();
+      registrations = []; athletes = []; opsPeople=[]; opsStock=[]; opsLots=[]; opsAudit=[]; opsReady=false; $('opsView').innerHTML=''; $('detailContent').innerHTML=''; $('registrationsBody').innerHTML=''; $('detailBackdrop').classList.remove('open');
+      setLoggedOut();
+      hideNotice('loginNotice');
+    });
+
+    async function loadData() {
+      $('dashboard').classList.add('loading');
+      showNotice('mainNotice', 'Atualizando inscrições...', 'info');
+      try {
+        const [regResult, athleteResult] = await Promise.all([
+          readAll('ultra75k_registrations','id').then(data=>({data:data.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))})),
+          readAll('ultra75k_athletes','athlete_number').then(data=>({data}))
+        ]);
+        if (regResult.error) throw regResult.error;
+        if (athleteResult.error) throw athleteResult.error;
+        registrations = regResult.data || [];
+        athletes = athleteResult.data || [];
+        updateStats();
+        renderRegistrations();
+        await loadOps();
+        hideNotice('mainNotice');
+      } catch (err) {
+        showNotice('mainNotice', 'Erro ao carregar os dados: ' + err.message, 'error');
+      } finally {
+        $('dashboard').classList.remove('loading');
+      }
+    }
+
+    function updateStats() {
+      const groups = {pending: [], confirmed: [], cancelled: []};
+      for (const r of registrations) groups[normalizedStatus(r.payment_status)].push(r);
+      const countAthletes = rows => rows.reduce((sum,r) => {
+        const n = Number(r.athlete_count);
+        return sum + (Number.isInteger(n) && n > 0 ? n : getAthletes(r.id).length);
+      },0);
+      const sumCents = rows => rows.reduce((sum,r) => {
+        const n = Number(r.amount_due_cents);
+        return sum + (Number.isFinite(n) ? n : 0);
+      },0);
+      const label = n => `${n} atleta${n === 1 ? '' : 's'}`;
+      $('statRegistrations').textContent = registrations.length;
+      $('statAthletes').textContent = label(countAthletes([...groups.pending,...groups.confirmed])) + ' ativos';
+      for (const [status, suffix] of Object.entries({pending:'Pending',confirmed:'Confirmed',cancelled:'Cancelled'})) {
+        $('stat'+suffix).textContent = groups[status].length;
+        $('stat'+suffix+'Athletes').textContent = label(countAthletes(groups[status]));
+        $('stat'+suffix+'Amount').textContent = money(sumCents(groups[status]));
+      }
+      $('statActiveAmount').textContent = money(sumCents([...groups.pending,...groups.confirmed]));
+    }
+
+    function syncStatusCards() {
+      const status = $('statusFilter').value;
+      document.querySelectorAll('[data-status-card]').forEach(card => {
+        card.setAttribute('aria-pressed',String(card.dataset.statusCard === status));
+      });
+    }
+
+    function getAthletes(registrationId) {
+      return athletes.filter(a => a.registration_id === registrationId)
+        .sort((a,b) => Number(a.athlete_order || 0) - Number(b.athlete_order || 0));
+    }
+
+    function renderRegistrations() {
+      const query = $('searchInput').value.trim().toLocaleLowerCase('pt-BR');
+      const status = $('statusFilter').value;
+      const modality = $('modalityFilter').value;
+      const filtered = registrations.filter(r => {
+        if (status && normalizedStatus(r.payment_status) !== status) return false;
+        if (modality && registrationModality(r) !== modality) return false;
+        if (!query) return true;
+        const teamAthletes = getAthletes(r.id);
+        const searchable = [
+          r.registration_number, r.team_name, registrationModality(r), r.payment_status,
+          ...teamAthletes.flatMap(a => [a.full_name, a.cpf, a.CPF, a.email, a['e-mail'], a.whatsapp, a.WhatsApp, a.city, a.cidade, a.state, a.estado])
+        ].join(' ').toLocaleLowerCase('pt-BR');
+        return searchable.includes(query);
+      });
+      const body = $('registrationsBody');
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="7" class="empty">Nenhuma inscrição encontrada com esses filtros.</td></tr>';
+        return;
+      }
+      body.innerHTML = filtered.map(r => {
+        const group = getAthletes(r.id);
+        const leader = group.find(a => a.is_team_leader) || group[0];
+        const displayName = leader?.full_name || r.team_name || 'Cadastro sem nome';
+        const secondary = r.team_name && r.team_name !== displayName ? r.team_name : (group.length > 1 ? `${group.length} integrantes` : 'Inscrição individual');
+        return `<tr>
+          <td><span class="num">#${escapeHtml(r.registration_number)}</span><br><small class="muted">${escapeHtml(dateTime(r.created_at))}</small></td>
+          <td><strong>${escapeHtml(displayName)}</strong><br><small class="muted">${escapeHtml(secondary)}</small></td>
+          <td>${escapeHtml(registrationModality(r))}</td>
+          <td>${escapeHtml(r.athlete_count || group.length || 0)}</td>
+          <td><strong>${money(r.amount_due_cents)}</strong></td>
+          <td><span class="status ${escapeHtml(normalizedStatus(r.payment_status))}">${escapeHtml(statusLabel(r.payment_status))}</span></td>
+          <td><button class="btn small" type="button" data-open="${escapeHtml(r.id)}">Ver / editar</button></td>
+        </tr>`;
+      }).join('');
+      body.querySelectorAll('[data-open]').forEach(button => {
+        button.addEventListener('click', () => openDetails(button.getAttribute('data-open')));
+      });
+    }
+
+    function detail(label, value) {
+      return `<div class="detail"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value || '—')}</strong></div>`;
+    }
+
+    function openDetails(id) {
+      const r = registrations.find(item => item.id === id);
+      if (!r) return;
+      activeRegistration = r;
+      const group = getAthletes(r.id);
+      $('detailTitle').textContent = `Inscrição #${r.registration_number}`;
+      $('detailSubtitle').textContent = `${registrationModality(r)} · criada em ${dateTime(r.created_at)}`;
+      const athleteHtml = group.length ? group.map((a, index) => `
+        <div class="athlete">
+          <h3>${index + 1}. ${escapeHtml(a.full_name)} ${a.is_team_leader ? '<span class="muted">(responsável)</span>' : ''}</h3>
+          <div class="athlete-grid">
+            <div><span>CPF:</span> ${escapeHtml(firstValue(a, 'cpf', 'CPF') || '—')}</div>
+            <div><span>Nascimento:</span> ${escapeHtml(dateOnly(a.birth_date))}</div>
+            <div><span>Idade na prova:</span> ${escapeHtml(a.age_on_race_day ?? '—')}</div>
+            <div><span>Sexo:</span> ${escapeHtml(firstValue(a, 'sex', 'sexo') || '—')}</div>
+            <div><span>WhatsApp:</span> ${escapeHtml(firstValue(a, 'whatsapp', 'WhatsApp', 'telefone') || '—')}</div>
+            <div><span>E-mail:</span> ${escapeHtml(firstValue(a, 'email', 'e-mail') || '—')}</div>
+            <div><span>Cidade/UF:</span> ${escapeHtml([firstValue(a, 'city', 'cidade'), firstValue(a, 'state', 'estado')].filter(Boolean).join('/')) || '—'}</div>
+            <div><span>Camisa:</span> ${escapeHtml(firstValue(a, 'shirt_size', 'camisa') || '—')}</div>
+            <div><span>Sandália:</span> ${escapeHtml(firstValue(a, 'sandal_size', 'sandalia') || '—')}</div>
+            <div><span>Nº atleta:</span> ${escapeHtml(a.athlete_number || '—')}</div>
+          </div>
+        </div>`).join('') : '<p class="muted">Nenhum atleta encontrado para esta inscrição.</p>';
+
+      $('detailContent').innerHTML = `
+        <div class="modal-grid">
+          ${detail('Equipe', r.team_name)}
+          ${detail('Modalidade', registrationModality(r))}
+          ${detail('Quantidade de atletas', r.athlete_count)}
+          ${detail('Valor total', money(r.amount_due_cents))}
+          ${detail('Percurso', r.route_choice)}
+          ${detail('Experiência', registrationExperience(r))}
+          ${detail('Status do pagamento', statusLabel(r.payment_status))}
+          ${detail('Data do pagamento', dateTime(r.paid_at))}
+          ${detail('Contato de emergência', r.emergency_contact_name)}
+          ${detail('Telefone de emergência', r.emergency_contact_phone)}
+          ${detail('Parentesco', r.emergency_contact_relation)}
+        </div>
+        <h3 class="section-title">Atletas vinculados (${group.length})</h3>
+        ${athleteHtml}
+        <div class="edit-grid">
+          <div class="form-row">
+            <label for="editPaymentStatus">Status do pagamento</label>
+            <select id="editPaymentStatus" class="field" ${normalizedStatus(r.payment_status) === 'confirmed' ? 'disabled' : ''}>
+              <option value="pending" ${normalizedStatus(r.payment_status) === 'pending' ? 'selected' : ''}>Pendente</option>
+              <option value="confirmed" ${normalizedStatus(r.payment_status) === 'confirmed' ? 'selected' : ''}>Confirmado</option>
+              <option value="cancelled" ${normalizedStatus(r.payment_status) === 'cancelled' ? 'selected' : ''}>Cancelado</option>
+            </select>
+            ${normalizedStatus(r.payment_status) === 'confirmed' ? '<small class="muted">Pagamento confirmado: este status é definitivo e não pode ser alterado pelo painel.</small>' : ''}
+          </div>
+          <div class="form-row">
+            <label for="editNotes">Observações administrativas</label>
+            <textarea id="editNotes" class="field" placeholder="Anotações internas sobre esta inscrição...">${escapeHtml(r.admin_notes || '')}</textarea>
+          </div>
+        </div>
+        <div id="saveNotice" class="notice"></div>
+        <div class="modal-actions">
+          <span class="muted">Use Cancelado para preservar o histórico. Pagamentos confirmados continuam protegidos.</span>
+          <button id="saveChangesBtn" class="btn primary" type="button">Salvar alterações</button>
+        </div>`;
+      $('detailBackdrop').classList.add('open');
+      $('saveChangesBtn').addEventListener('click', saveChanges);
+
+    }
+
+    async function saveChanges() {
+      if (!activeRegistration) return;
+      const button = $('saveChangesBtn');
+      button.disabled = true;
+      button.textContent = 'Salvando...';
+      hideNotice('saveNotice');
+      const currentStatus = normalizedStatus(activeRegistration.payment_status);
+      const selectedStatus = $('editPaymentStatus').value;
+      const notes = $('editNotes').value.trim() || null;
+
+      // Uma vez confirmado, o pagamento não pode voltar a pendente ou cancelado.
+      if (currentStatus === 'confirmed' && selectedStatus !== 'confirmed') {
+        showNotice('saveNotice', 'Este pagamento já foi confirmado e não pode ser revertido.', 'error');
+        button.disabled = false;
+        button.textContent = 'Salvar alterações';
+        return;
+      }
+
+      try {
+        const changes = { admin_notes: notes };
+        if (selectedStatus === 'cancelled' && currentStatus !== 'cancelled' && !window.confirm('Cancelar esta inscrição e preservar seu histórico?')) return;
+        if (currentStatus !== 'confirmed') changes.payment_status = selectedStatus;
+
+        const { data, error } = await client.from('ultra75k_registrations')
+          .update(changes)
+          .eq('id', activeRegistration.id)
+          .eq('payment_status', activeRegistration.payment_status)
+          .select('*')
+          .single();
+        if (error) throw error;
+
+        // Usa o registro retornado pelo Supabase como fonte oficial para todas as telas.
+        activeRegistration = data;
+        const index = registrations.findIndex(r => r.id === data.id);
+        if (index >= 0) registrations[index] = data;
+        updateStats();
+        renderRegistrations();
+        await loadOps();
+        openDetails(data.id);
+        showNotice('saveNotice', 'Alterações salvas. O status exibido foi atualizado com o valor confirmado pelo banco de dados.', 'success');
+      } catch (err) {
+        showNotice('saveNotice', 'Não foi possível salvar: ' + err.message, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Salvar alterações';
+      }
+    }
+
+    $('closeModalBtn').addEventListener('click', () => $('detailBackdrop').classList.remove('open'));
+    $('detailBackdrop').addEventListener('click', (event) => {
+      if (event.target === $('detailBackdrop')) $('detailBackdrop').classList.remove('open');
+    });
+    $('refreshBtn').addEventListener('click', loadData);
+    $('searchInput').addEventListener('input', renderRegistrations);
+    // Mantém cartões e filtro de status sincronizados.
+    $('statusFilter').addEventListener('change', () => { syncStatusCards(); loadData(); });
+    document.querySelectorAll('[data-status-card]').forEach(card => {
+      card.addEventListener('click', () => {
+        $('statusFilter').value = card.dataset.statusCard;
+        syncStatusCards();
+        loadData();
+      });
+    });
+    $('modalityFilter').addEventListener('change', renderRegistrations);
+
+    let opsTab='overview', opsReady=false, opsPeople=[], opsStock=[], opsLots=[], opsAudit=[], opsBusy=false;
+    const e=escapeHtml;
+    const keyOf=a=>String(a.id ?? (a.registration_id && a.athlete_number!=null ? `${a.registration_id}:${a.athlete_number}`:''));
+    const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const regOf=a=>registrations.find(r=>r.id===a.registration_id);
+    const eligible=a=>regOf(a)&&normalizedStatus(regOf(a).payment_status)!=='cancelled';
+    const paid=a=>regOf(a)&&normalizedStatus(regOf(a).payment_status)==='confirmed';
+    const sexOf=a=>{const s=norm(firstValue(a,'sex','sexo'));return ['m','masculino','male'].includes(s)?'Masculino':['f','feminino','female'].includes(s)?'Feminino':'Não informado';};
+    const ageOf=a=>{const b=firstValue(a,'birth_date','nascimento');if(b&&/^\d{4}-\d{2}-\d{2}/.test(b)){const [y,m,d]=b.slice(0,10).split('-').map(Number);return 2027-y-(m>4||(m===4&&d>4)?1:0);}const n=firstValue(a,'age_on_race_day','age','idade');return n==null?null:Number(n);};
+    const ageBand=a=>{const n=ageOf(a);return !Number.isFinite(n)||n<0?'Não informado':n<18?'Menor de 18':n<30?'18–29':n<40?'30–39':n<50?'40–49':n<60?'50–59':'60+';};
+    const sizeOf=(a,i)=>i==='meia'?'único':String(firstValue(a,i==='camisa'?'shirt_size':'sandal_size',i)||'Não informado').trim().toUpperCase();
+    const meta=a=>opsPeople.find(p=>p.athlete_key===keyOf(a))||{};
+    const candidateList=()=>athletes.filter(eligible).sort((a,b)=>{const ra=regOf(a),rb=regOf(b);return (Date.parse(ra.created_at)||0)-(Date.parse(rb.created_at)||0)||Number(ra.registration_number||0)-Number(rb.registration_number||0)||Number(a.athlete_order||0)-Number(b.athlete_order||0)||keyOf(a).localeCompare(keyOf(b));}).slice(0,50);
+    const table=(headers,rows)=>`<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}" class="empty">Sem registros</td></tr>`}</tbody></table></div>`;
+    const txtrow=rows=>rows.map(r=>r.map(e));
+    const tri=v=>v===true?'Sim':v===false?'Não':'A revisar';
+    const triSelect=(name,v)=>`<select class="field" name="${name}"><option value="" ${v==null?'selected':''}>A revisar</option><option value="yes" ${v===true?'selected':''}>Sim</option><option value="no" ${v===false?'selected':''}>Não</option></select>`;
+    async function readAll(name,order){const out=[];for(let from=0;;from+=500){let query=client.from(name).select('*').order(order,{ascending:true});if(name==='ultra75k_ops_stock')query=query.order('item',{ascending:true});const {data,error}=await query.range(from,from+499);if(error)throw error;out.push(...data);if(data.length<500)return out;}}
+    async function loadOps(){opsReady=false;opsPeople=[];opsStock=[];opsLots=[];opsAudit=[];try{const data=await Promise.all([readAll('ultra75k_ops_athlete','athlete_key'),readAll('ultra75k_ops_stock','size'),readAll('ultra75k_ops_lots','lot'),client.from('ultra75k_ops_audit').select('*').order('id',{ascending:false}).limit(200)]);if(data[3].error)throw data[3].error;[opsPeople,opsStock,opsLots]=data;opsAudit=data[3].data||[];opsReady=true;$('opsNotice').textContent='Módulos conectados ao Supabase. Histórico: últimas 200 alterações.';}catch(err){$('opsNotice').textContent='Módulos de gravação indisponíveis. Execute a migração SQL e atualize. '+err.message;}renderOps();}
+    function renderOps(){const view=$('opsView');document.querySelectorAll('[data-ops]').forEach(b=>b.classList.toggle('primary',b.dataset.ops===opsTab));const active=athletes.filter(eligible), confirmed=athletes.filter(paid), candidates=new Set(candidateList().map(keyOf));
+      if(opsTab==='overview'){
+        const modalities=['Solo','Dupla','Trio','Quarteto','Outras'];const mode=r=>modalities.includes(registrationModality(r))?registrationModality(r):'Outras';
+        const rows=modalities.map(m=>[m,registrations.filter(r=>mode(r)===m&&normalizedStatus(r.payment_status)!=='cancelled').length,active.filter(a=>mode(regOf(a))===m).length,confirmed.filter(a=>mode(regOf(a))===m).length]);
+        const bands=['Menor de 18','18–29','30–39','40–49','50–59','60+','Não informado'];
+        view.innerHTML='<h3>Modalidades</h3>'+table(['Modalidade','Inscrições ativas','Atletas ativos','Atletas confirmados'],txtrow(rows))+'<h3>Perfil dos atletas ativos</h3><p class="muted">Faixas estatísticas provisórias; não definem premiação. Idade em 04/04/2027.</p>'+table(['Idade','Masculino','Feminino','Não informado'],txtrow(bands.map(b=>[b,...['Masculino','Feminino','Não informado'].map(s=>active.filter(a=>ageBand(a)===b&&sexOf(a)===s).length)])))+`<h3>Primeiros 50 inscritos</h3><p>${candidates.size} candidatos pela ordem de inscrição ativa; pendentes incluídos. Lista provisória, não reserva automaticamente o brinde. Meias aprovadas: ${opsReady?active.filter(a=>meta(a).sock===true).length:'indisponível'}.</p>`+table(['Ordem','Atleta','Pagamento','Meia aprovada'],txtrow(candidateList().map((a,i)=>[i+1,a.full_name,statusLabel(regOf(a).payment_status),opsReady?tri(meta(a).sock):'—'])));
+      }else if(opsTab==='athletes'){
+        view.innerHTML='<h3>Conferência individual de kits e documentos</h3><p class="muted">Direitos anteriores devem ser conferidos manualmente. Não marcamos documentos ou termos automaticamente. O número de peito é separado do número interno.</p><input id="opsSearch" class="field" placeholder="Filtrar por atleta, modalidade ou equipe"><div id="opsAthleteRows"></div>';
+        const renderPeople=()=>{const q=norm($('opsSearch').value);$('opsAthleteRows').innerHTML=table(['Atleta','Modalidade / Pix','Camisa / sandália / meia','Kit / documentos / termo','Peito','Ação'],active.filter(a=>norm([a.full_name,registrationModality(regOf(a)),regOf(a).team_name].join(' ')).includes(q)).map(a=>{const m=meta(a);return [e(a.full_name)+(candidates.has(keyOf(a))?' <small>• candidato meia</small>':''),e(registrationModality(regOf(a))+' / '+statusLabel(regOf(a).payment_status)),e(opsReady?[tri(m.shirt),tri(m.sandal),tri(m.sock)].join(' / '):'—'),e(opsReady?[m.kit_delivered,m.document_checked,m.terms_checked].map(x=>x?'OK':'Pendente').join(' / '):'—'),e(m.bib||'—'),`<button class="btn small" data-athlete="${e(keyOf(a))}" ${!opsReady||!keyOf(a)?'disabled':''}>Conferir</button>`];}));$('opsAthleteRows').querySelectorAll('[data-athlete]').forEach(b=>b.onclick=()=>editOpsAthlete(b.dataset.athlete));};$('opsSearch').oninput=renderPeople;renderPeople();
+      }else if(opsTab==='stock'){
+        const items=[['camisa','shirt'],['sandalia','sandal'],['meia','sock']];const rows=[];for(const [item,field] of items){const sizes=new Set([...active.filter(a=>meta(a)[field]===true).map(a=>sizeOf(a,item)),...opsStock.filter(s=>s.item===item).map(s=>s.size)]);for(const size of sizes){const assigned=active.filter(a=>meta(a)[field]===true&&sizeOf(a,item)===size);const stock=opsStock.find(s=>s.item===item&&s.size===size);rows.push([item,size,stock?.quantity??'Não cadastrado',assigned.length,assigned.filter(a=>meta(a).kit_delivered).length,stock?stock.quantity-assigned.length:'—']);}}
+        view.innerHTML='<h3>Estoque e reserva</h3><p class="muted">Quantidade total recebida (inclui itens já entregues). Saldo projetado = recebido − direitos aprovados de atletas ativos. Itens cancelados entregues exigem ajuste manual; nenhum direito é presumido.</p>'+table(['Item','Tamanho','Recebido','Reservado','Entregue','Saldo projetado'],txtrow(rows))+`<form id="stockForm" class="ops-form"><label>Item<select class="field" name="item"><option value="camisa">Camisa</option><option value="sandalia">Sandália</option><option value="meia">Meia</option></select></label><label>Tamanho<input name="size" class="field" required maxlength="40" placeholder="M, 42 ou único"></label><label>Total recebido<input name="quantity" class="field" type="number" min="0" max="100000" step="1" required></label><button class="btn primary" ${opsReady?'':'disabled'}>Salvar quantidade</button></form>`;
+        $('stockForm').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const item=f.get('item');const size=item==='meia'?'único':f.get('size').trim().toUpperCase();if(!size)return;writeOps('ultra75k_ops_stock',{item,size,quantity:Number(f.get('quantity'))},'item,size');};
+      }else if(opsTab==='lots'){
+        view.innerHTML='<h3>Lotes e preços</h3><p class="muted">Cadastro de planejamento. Não altera automaticamente o site público nem o valor das inscrições existentes. Preços por atleta, em reais.</p>'+table(['Lote','Início','Fim','Solo','Equipe / atleta','Camisa extra','Sandália extra'],txtrow(opsLots.map(l=>[l.lot,l.start_date||'—',l.end_date||'—',money(l.solo_cents),money(l.team_cents),l.shirt_cents==null?'A definir':money(l.shirt_cents),l.sandal_cents==null?'A definir':money(l.sandal_cents)])))+`<form class="ops-form" id="lotForm"><label>Lote<input class="field" type="number" name="lot" min="1" step="1" required></label><label>Início<input class="field" type="date" name="start_date"></label><label>Fim<input class="field" type="date" name="end_date"></label>${[['solo_cents','Solo'],['team_cents','Equipe / atleta'],['shirt_cents','Camisa extra'],['sandal_cents','Sandália extra']].map(([n,l],i)=>`<label>${l}<input class="field" type="number" name="${n}" min="0" max="100000" step="0.01" ${i<2?'required':''}></label>`).join('')}<button class="btn primary" ${opsReady?'':'disabled'}>Salvar lote</button></form>`;
+        $('lotForm').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);let row={lot:Number(f.get('lot')),start_date:f.get('start_date')||null,end_date:f.get('end_date')||null};for(const n of ['solo_cents','team_cents','shirt_cents','sandal_cents'])row[n]=f.get(n)===''?null:Math.round(Number(f.get(n))*100);if(row.start_date&&row.end_date&&row.start_date>row.end_date){alert('Datas inválidas.');return;}if(opsLots.some(l=>l.lot===row.lot)&&!confirm('Atualizar os preços de planejamento deste lote?'))return;writeOps('ultra75k_ops_lots',row,'lot');};
+      }else if(opsTab==='audit'){
+        view.innerHTML='<h3>Histórico administrativo</h3><p class="muted">Últimas 200 alterações desde a instalação do SQL. Não recupera alterações anteriores.</p>'+table(['Data','Usuário (ID)','Módulo','Registro','Ação','Alterações'],txtrow(opsAudit.map(a=>[dateTime(a.happened_at),a.actor||'Sistema',a.entity,a.record_key,a.action,JSON.stringify(a.changes)])));
+      }else{
+        view.innerHTML='<h3>Exportações CSV para Excel</h3><p class="muted">Arquivos locais; sem CPF, telefone ou e-mail. Cronometragem inclui somente inscrições pagas; confira números de peito, documentação, categorias e percurso antes de enviar.</p><div class="ops-nav"><button class="btn" id="exportAthletes">Atletas</button><button class="btn" id="exportFinance">Financeiro</button><button class="btn" id="exportTiming" '+(opsReady?'':'disabled')+'>Cronometragem</button><button class="btn" id="exportKits" '+(opsReady?'':'disabled')+'>Kits</button></div>';
+        $('exportAthletes').onclick=()=>csv('atletas', ['Inscrição','Nº atleta','Nome','Equipe','Modalidade','Sexo','Idade','Pagamento'],athletes.filter(a=>regOf(a)).map(a=>[regOf(a).registration_number,a.athlete_number,a.full_name,regOf(a).team_name,registrationModality(regOf(a)),sexOf(a),ageOf(a),statusLabel(regOf(a).payment_status)]));
+        $('exportFinance').onclick=()=>csv('financeiro',['Inscrição','Modalidade','Atletas','Valor nominal BRL','Status','Data pagamento'],registrations.map(r=>[r.registration_number,registrationModality(r),r.athlete_count,(Number(r.amount_due_cents||0)/100).toFixed(2).replace('.',','),statusLabel(r.payment_status),dateTime(r.paid_at)]));
+        $('exportTiming').onclick=()=>csv('cronometragem',['Inscrição','Nº atleta','Peito','Nome','Equipe','Modalidade','Ordem na equipe','Sexo','Idade','Percurso','Documento conferido','Termo conferido'],confirmed.map(a=>[regOf(a).registration_number,a.athlete_number,meta(a).bib,a.full_name,regOf(a).team_name,registrationModality(regOf(a)),a.athlete_order,sexOf(a),ageOf(a),regOf(a).route_choice,meta(a).document_checked?'Sim':'Não',meta(a).terms_checked?'Sim':'Não']));
+        $('exportKits').onclick=()=>csv('kits',['Inscrição','Atleta','Camisa aprovada','Tamanho','Sandália aprovada','Tamanho','Meia aprovada','Entregue'],active.map(a=>[regOf(a).registration_number,a.full_name,tri(meta(a).shirt),sizeOf(a,'camisa'),tri(meta(a).sandal),sizeOf(a,'sandalia'),tri(meta(a).sock),meta(a).kit_delivered?'Sim':'Não']));
+      }
+    }
+    function csv(name,headers,rows){const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+[headers,...rows].map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='75k-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    function editOpsAthlete(key){const a=athletes.find(x=>keyOf(x)===key);if(!a||!opsReady)return;const m=meta(a);$('detailTitle').textContent='Conferência: '+a.full_name;$('detailSubtitle').textContent='Atleta '+(a.athlete_number||'');$('detailContent').innerHTML=`<form id="opsAthleteForm" class="ops-form"><label>Direito à camisa${triSelect('shirt',m.shirt)}</label><label>Direito à sandália${triSelect('sandal',m.sandal)}</label><label>Direito à meia${triSelect('sock',m.sock)}</label><label>Número de peito<input class="field" name="bib" maxlength="30" value="${e(m.bib||'')}"></label>${[['kit_delivered','Kit entregue'],['document_checked','Documento conferido'],['terms_checked','Termo conferido']].map(([n,l])=>`<label><input name="${n}" type="checkbox" ${m[n]?'checked':''}> ${l}</label>`).join('')}<button class="btn primary">Salvar conferência</button></form>`;$('detailBackdrop').classList.add('open');$('opsAthleteForm').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const row={athlete_key:key,bib:f.get('bib').trim()||null,updated_at:new Date().toISOString()};for(const n of ['shirt','sandal','sock'])row[n]=f.get(n)===''?null:f.get(n)==='yes';for(const n of ['kit_delivered','document_checked','terms_checked'])row[n]=f.has(n);if(row.kit_delivered&&!paid(a)&&!confirm('Pagamento não confirmado. Registrar entrega mesmo assim?'))return;if(row.sock===true&&m.sock!==true&&opsPeople.filter(x=>x.sock===true).length>=50){alert('Já existem 50 meias aprovadas. Revise as aprovações antes de liberar outra.');return;}if(await writeOps('ultra75k_ops_athlete',row,'athlete_key'))$('detailBackdrop').classList.remove('open');};}
+    async function writeOps(name,row,onConflict){if(!opsReady||opsBusy)return false;opsBusy=true;try{const {error}=await client.from(name).upsert(row,{onConflict});if(error)throw error;await loadOps();return true;}catch(err){alert('Não foi possível salvar: '+err.message);return false;}finally{opsBusy=false;}}
+    document.querySelectorAll('[data-ops]').forEach(b=>b.onclick=()=>{opsTab=b.dataset.ops;renderOps();});
+
+    async function init() {
+      const { data, error } = await client.auth.getSession();
+      if (error) {
+        showNotice('loginNotice', error.message, 'error');
+        return;
+      }
+      if (data.session) await enterWithSession(data.session);
+      else setLoggedOut();
+
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') { registrations=[]; athletes=[]; opsPeople=[]; opsStock=[]; opsLots=[]; opsAudit=[]; opsReady=false; $('opsView').innerHTML=''; $('detailContent').innerHTML=''; $('registrationsBody').innerHTML=''; $('detailBackdrop').classList.remove('open'); setLoggedOut(); }
+      });
+    }
+    init();
+  </script>
+</body>
+</html>
