@@ -9,7 +9,7 @@
 <meta property="og:title" content="Ultramaratona 75K — Longas distâncias. Grandes histórias.">
 <meta property="og:description" content="04/04/2027 · Recife a Vitória de Santo Antão · Solo, Dupla, Trio e Quarteto.">
 <meta property="og:type" content="website">
-<!-- Página pública V3.1; contrato da RPC e painel administrativo preservados. -->
+<!-- Página pública V3.2; contrato da RPC e painel administrativo preservados. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,7 +223,7 @@ section { padding:90px 0; }
   margin:15px 0;
 }
 
-.about-image{margin:0;overflow:hidden;border:1px solid #544628;background:#16130e}.about-image img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.about-image figcaption{font-size:10px;color:#bbb;padding:10px 14px}
+.about-image{margin:0;overflow:hidden;border:1px solid #544628;background:#16130e}.about-image img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}.about-image figcaption{font-size:10px;color:#bbb;padding:10px 14px}
 
 .concept { background:#111; }
 
@@ -694,7 +694,7 @@ footer p {
 .reg-download h3{font-size:26px;color:var(--gold)}
 .reg-small{color:#999;font-size:10px;margin-top:12px}
 
-/* V3.1 */
+/* V3.2 */
 :root{color-scheme:dark}
 html{scroll-padding-top:24px}
 body{overflow-wrap:break-word}
@@ -942,18 +942,18 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
     <div class="cards">
       <article class="card">
         <div class="card-number">01</div>
-        <h3>Geral masculino</h3>
+        <h3>Geral masculino · Solo</h3>
         <p>Troféus do 1º ao 5º colocado.</p>
       </article>
       <article class="card">
         <div class="card-number">02</div>
-        <h3>Geral feminino</h3>
+        <h3>Geral feminino · Solo</h3>
         <p>Troféus do 1º ao 5º colocado.</p>
       </article>
       <article class="card">
         <div class="card-number">03</div>
         <h3>Faixas etárias</h3>
-        <p>Categoria Solo: troféu para o 1º colocado de cada faixa: 18 a 29 anos, 30 a 39 anos, 40 a 49 anos e 50 anos ou mais.</p>
+        <p>Categoria Solo: Troféu para o 1º colocado masculino e a 1ª colocada feminina em cada faixa. Faixas: 18 a 29, 30 a 39, 40 a 49 e 50 anos ou mais.</p>
       </article>
     </div>
     <div class="route-warning" style="margin-top:20px;">
@@ -961,16 +961,17 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
       <br><br><strong>Todos os concluintes:</strong> medalha finisher para quem completar a prova de acordo com o regulamento.
     </div>
 
-    <div class="heading" style="margin-top:55px;">
+    <div class="heading" id="kit-atleta" style="margin-top:55px;">
       <span class="eyebrow">Kit do atleta</span>
       <h2>Uma lembrança <span class="gold">dessa história.</span></h2>
       <p>Itens por modalidade, respeitando os direitos já adquiridos em inscrições anteriores.</p>
     </div>
     <div class="kit-grid">
-      <article class="card"><h3>Medalha finisher</h3><p>Todos os concluintes que cumprirem o percurso e as regras da prova.</p></article>
-      <article class="card"><h3>Camisa + sandália</h3><p>Camisa finisher e sandália exclusivamente para atletas da modalidade Solo, conforme as regras e disponibilidade de tamanhos.</p></article>
-      <article class="card"><h3>Meia promocional</h3><p>Brinde reservado aos 50 primeiros atletas inscritos, sujeito à conferência da organização.</p></article>
+      <article class="card"><h3>Kit Solo</h3><p>Número de peito, camisa finisher, sandália e medalha finisher (para quem concluir o percurso válido).</p></article>
+      <article class="card"><h3>Kit Dupla, Trio e Quarteto</h3><p>Número de peito para cada integrante; medalha finisher para os concluintes que cumprirem o percurso válido e as regras da prova.</p></article>
+      <article class="card"><h3>Meia promocional</h3><p>Meia promocional para os 50 primeiros atletas com pagamento confirmado, por ordem cronológica da confirmação do pagamento, independentemente da modalidade, mediante conferência da organização.</p></article>
     </div>
+    <div class="reg-download"><div><h3>Identificação e entrega</h3><p>Número de peito para cada atleta, em todas as modalidades. A meia é um brinde promocional, não um item garantido do kit padrão. O local, os dias e horários de retirada e entrega serão informados em comunicado oficial.</p></div><a class="btn btn-outline" href="#regulamento">Ver regras do kit</a></div>
   </div>
 </section>
 
@@ -1009,9 +1010,9 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
     <div class="reg-download" id="regulamento-pdf">
       <div>
         <h3>Regulamento da prova</h3>
-        <p>Consulte as regras atualizadas logo abaixo. O arquivo PDF oficial será disponibilizado pela organização após a consolidação das informações e dos comunicados técnicos.</p>
+        <p>Versão 1.1 · revisão de 30/12/2026. Baixe o documento completo e acompanhe os comunicados técnicos oficiais.</p>
       </div>
-      <a class="btn" href="#regras-prova">Consultar regras</a>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="regulamento-oficial-75k-2027-v1.1.pdf" target="_blank" rel="noopener" download>Baixar regulamento PDF</a><a class="btn btn-outline" href="#regras-prova">Consultar regras</a></div>
     </div>
     <div class="notice">
       <strong>INFORMAÇÃO OPERACIONAL IMPORTANTE.</strong>
@@ -1041,17 +1042,22 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
         <li>Solo: <span data-price="Solo">R$ 250,00</span> por atleta.</li>
         <li>Dupla, Trio e Quarteto: <span data-price="Dupla">R$ 175,00</span> por atleta.</li>
       </ul>
-      <p>Nas modalidades de revezamento, cada integrante deverá possuir cadastro individual completo, incluindo identificação, data de nascimento, sexo, contato, tamanho de camisa e numeração da sandália. O envio do formulário pelo WhatsApp constitui solicitação de inscrição e não garante vaga automaticamente. A inscrição somente será considerada confirmada após validação e orientação da organização quanto ao pagamento e aos documentos exigidos.</p>
+      <p>O primeiro lote encerra em 31/12/2026. A partir de 01/01/2027, os valores permanecem os mesmos até que a organização divulgue novos preços. Eventuais mudanças não alteram o valor já registrado de inscrições anteriores.</p>
+      <p>Cada participante, inclusive os integrantes de revezamentos, deverá preencher cadastro individual completo com nome, CPF, data de nascimento, idade calculada para a data da prova, sexo, telefone, e-mail, tamanho de camisa e numeração da sandália. O envio do formulário registra a solicitação no sistema e abre o WhatsApp para conferência; não garante vaga automaticamente. A inscrição somente será considerada confirmada após validação e orientação da organização quanto ao pagamento e aos documentos exigidos.</p>
       <p>As vagas, prazos, eventuais alterações e procedimentos de confirmação serão comunicados pelos canais oficiais do evento.</p>
+      <p><strong>Clube de Benefícios Davi Performance:</strong> o benefício anunciado de 50% é aplicável somente à inscrição elegível, conforme disponibilidade e regras da oferta resgatada. A organização deverá conferir o resgate antes do pagamento. O desconto não é aplicado automaticamente no formulário; valores e condições serão confirmados pela organização.</p>
     </details>
     <details>
       <summary>4. Kit do atleta e brinde</summary>
-      <p>A medalha finisher será destinada a todos os concluintes elegíveis. A camisa finisher e a sandália estão previstas exclusivamente para a modalidade Solo, conforme disponibilidade e grade de tamanhos. A meia promocional é reservada aos 50 primeiros atletas inscritos, conforme conferência da organização. Os direitos já adquiridos em inscrições anteriores serão preservados. A informação dos tamanhos no cadastro não garante a concessão de brindes.</p>
-      <p>Itens adicionais, quantidades promocionais e critérios de distribuição serão divulgados nos canais oficiais, quando aplicáveis.</p>
+      <p>O kit padrão é individual e varia conforme a modalidade:</p>
+      <ul><li><strong>Solo:</strong> número de peito, camisa finisher, sandália e medalha finisher.</li><li><strong>Dupla, Trio e Quarteto:</strong> número de peito e medalha finisher para cada atleta. Camisa finisher e sandália não integram o kit padrão dos revezamentos.</li></ul>
+      <p>A medalha finisher será entregue aos concluintes de todas as modalidades que cumprirem o percurso válido e as regras da prova. A camisa e a sandália obedecerão à grade de tamanhos e à conferência da organização.</p>
+      <p>Meia promocional para os 50 primeiros atletas com pagamento confirmado, por ordem cronológica da confirmação do pagamento, independentemente da modalidade, mediante conferência da organização. Os direitos já adquiridos em inscrições anteriores serão preservados. A informação dos tamanhos no cadastro não garante a concessão de brindes.</p>
+      <p>O número de peito é destinado à identificação dos participantes. O cronograma e o local de retirada de itens, bem como as orientações para conferência dos dados e entrega, serão divulgados em comunicado oficial.</p>
     </details>
     <details>
       <summary>5. Horário, concentração e largada</summary>
-      <p>A largada geral está programada para 03h00 da manhã de 04/04/2027, no Marco Zero do Recife. Os atletas deverão comparecer com antecedência suficiente para identificação, conferência de documentos, orientações e procedimentos de largada. O horário de concentração e o cronograma detalhado serão publicados em comunicado pré-prova.</p>
+      <p>A largada geral está programada para 03h00 da manhã de 04/04/2027, no Marco Zero do Recife. Os atletas deverão comparecer com antecedência suficiente para identificação, conferência de documentos, orientações e procedimentos de largada. O horário de concentração, a retirada de kits e o cronograma detalhado serão publicados em comunicado pré-prova.</p>
     </details>
     <details>
       <summary>6. Saúde, aptidão e responsabilidade</summary>
@@ -1086,13 +1092,14 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
     <details>
       <summary>10. Classificação e premiação</summary>
       <ul>
-        <li>Geral masculino: troféus do 1º ao 5º colocado.</li>
-        <li>Geral feminino: troféus do 1º ao 5º colocado.</li>
-        <li>Categoria Solo — faixas etárias: 18 a 29 anos, 30 a 39 anos, 40 a 49 anos e 50 anos ou mais, com troféu para o primeiro colocado de cada faixa, conforme critérios de classificação.</li>
+        <li>Geral masculino (Solo): troféus do 1º ao 5º colocado.</li>
+        <li>Geral feminino (Solo): troféus do 1º ao 5º colocado.</li>
+        <li>Categoria Solo — faixas etárias: 18 a 29 anos, 30 a 39 anos, 40 a 49 anos e 50 anos ou mais. Troféu para o 1º colocado masculino e a 1ª colocada feminina em cada faixa. Para fins de enquadramento, considera-se a idade na data da prova (04/04/2027).</li>
         <li>Revezamentos: troféu individual para cada integrante da equipe campeã nas categorias Dupla, Trio e Quarteto.</li>
         <li>Todos os concluintes que cumprirem as regras e o percurso válido receberão medalha finisher.</li>
       </ul>
-      <p>Os critérios de desempate, validação de voltas/trechos e eventuais categorias adicionais serão detalhados pela organização antes do evento.</p>
+      <p>O critério de eventual acumulação de troféus das classificações geral e por faixa etária será informado pela organização.</p>
+      <p>Os critérios de desempate, validação de trechos e as regras de classificação do percurso alternativo serão detalhados pela organização antes do evento.</p>
     </details>
     <details>
       <summary>11. Penalidades e desclassificação</summary>
@@ -1141,6 +1148,7 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
     <details><summary>Quando e onde será a prova?</summary><p>04/04/2027, com largada programada às 03h no Marco Zero do Recife e chegada no Itamatamirim Parque, em Vitória de Santo Antão. Percurso e operação sujeitos à validação técnica.</p></details>
     <details><summary>Posso participar em equipe?</summary><p>Sim. Há categorias Solo, Dupla, Trio e Quarteto. Cada integrante deve ser cadastrado individualmente na solicitação da equipe.</p></details>
     <details><summary>Como sei se minha inscrição foi confirmada?</summary><p>Após o envio, confira o número da inscrição e envie a mensagem ao WhatsApp da organização. A solicitação permanece pendente até a validação do pagamento e dos procedimentos exigidos.</p></details>
+    <details><summary>Quais itens fazem parte do kit?</summary><p>Solo: número de peito, camisa finisher, sandália e medalha finisher. Equipes: número de peito e medalha finisher por atleta. A medalha é destinada aos concluintes elegíveis. Meia promocional para os 50 primeiros atletas com pagamento confirmado, por ordem cronológica da confirmação do pagamento, independentemente da modalidade, mediante conferência da organização. Os direitos já adquiridos serão preservados. <a class="gold" href="#kit-atleta">Confira os itens e orientações de entrega.</a></p></details>
     <details><summary>Como funciona o benefício Davi Performance?</summary><p>Consulte as ofertas no Clube de Benefícios. Para uma oferta 75K resgatada e elegível, solicite validação antes de pagar. <a class="gold" href="#beneficios">Veja como consultar o benefício.</a></p></details>
     <details><summary>Quais serão os documentos exigidos?</summary><p>Parecer cardiológico conforme critérios da organização e termo individual de responsabilidade. <a class="gold" href="#regulamento">Consulte o regulamento.</a></p></details>
   </div>
@@ -1333,10 +1341,11 @@ nav{gap:16px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:10px}
         <div class="pdf-box">
           <h3>Documentos da prova</h3>
           <p>
-            Leia o documento, faça o download, preencha e assine.
+            Leia o regulamento e o termo, faça o download do termo, preencha e assine.
             A organização informará como deverá ser entregue para
             validação da inscrição.
           </p>
+          <a class="btn btn-outline" href="regulamento-oficial-75k-2027-v1.1.pdf" target="_blank" rel="noopener" download>Baixar regulamento PDF</a>
           <a class="btn btn-outline"
              href="termo-responsabilidade-75k-rascunho.pdf"
              target="_blank"
