@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
-  <title>Painel Administrativo | 75K – 2027</title>
+  <title>Painel Administrativo V3.1 | 75K – 2027</title>
   <meta name="description" content="Painel administrativo de inscrições da prova 75K – 2027.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -113,6 +113,14 @@
     }
   
 .ops{margin:28px 0}.ops h2,.ops h3{margin:18px 0 10px}.ops-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ops-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;gap:12px;margin:16px 0}.ops-form label{display:grid;gap:5px}.ops-form input[type=checkbox]{width:18px;height:18px}.ops #opsSearch{margin:10px 0}.ops .table-wrap{margin-bottom:14px}.ops .table-wrap td{white-space:normal;overflow-wrap:anywhere}
+    .page-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .export-panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:16px 0}
+    .export-panel h3{margin:0 0 8px}.export-panel p{font-size:13px;line-height:1.6;margin:8px 0}
+    .export-filters{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.export-filters label{display:grid;gap:5px;flex:1;min-width:150px}
+    .export-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.export-buttons .btn{text-align:left;min-height:72px;display:grid;gap:6px;align-content:center}.export-buttons .btn small{font-weight:400;font-size:11px;line-height:1.4;opacity:.82}
+    .export-panel .privacy{border-left:3px solid var(--yellow);padding-left:12px;color:var(--muted)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    @media(max-width:620px){.export-panel{padding:14px}.export-buttons{grid-template-columns:1fr}.page-actions{width:100%}.page-actions button{flex:1}}
 </style>
 </head>
 <body>
@@ -154,10 +162,10 @@
   <main id="dashboard" class="wrap hidden">
     <div class="page-title">
       <div>
-        <h1>Gestão 75K — 3.0</h1>
+        <h1>Gestão 75K — 3.1</h1>
         <p class="sub">Gerencie os atletas, equipes e confirmações de pagamento da 75K – 2027.</p>
       </div>
-      <button id="refreshBtn" class="btn" type="button">↻ Atualizar dados</button>
+      <div class="page-actions"><button id="refreshBtn" class="btn" type="button">↻ Atualizar dados</button><button id="openExportBtn" class="btn primary" type="button">Exportar cadastro</button></div>
     </div>
     <div id="mainNotice" class="notice"></div>
     <section class="stats" aria-label="Resumo geral das inscrições">
@@ -206,7 +214,7 @@
       </table>
     </div>
     <section class="ops" id="operations">
-<h2>Central de gestão 3.0</h2><p class="muted" id="opsNotice" role="status">Carregando módulos...</p>
+<h2>Central de gestão 3.1</h2><p class="muted" id="opsNotice" role="status">Carregando módulos...</p>
 <nav class="ops-nav" aria-label="Módulos de gestão">
 <button type="button" class="btn" data-ops="overview">Indicadores</button><button type="button" class="btn" data-ops="athletes">Atletas e kits</button><button type="button" class="btn" data-ops="stock">Estoque</button><button type="button" class="btn" data-ops="lots">Lotes</button><button type="button" class="btn" data-ops="audit">Histórico</button><button type="button" class="btn" data-ops="exports">Exportações</button>
 </nav><div id="opsView"></div>
@@ -616,12 +624,29 @@
         view.innerHTML='<h3>Estoque e reserva</h3><p class="muted">Quantidade total recebida (inclui itens já entregues). Saldo projetado = recebido − direitos aprovados de atletas ativos. Itens cancelados entregues exigem ajuste manual; nenhum direito é presumido.</p>'+table(['Item','Tamanho','Recebido','Reservado','Entregue','Saldo projetado'],txtrow(rows))+`<form id="stockForm" class="ops-form"><label>Item<select class="field" name="item"><option value="camisa">Camisa</option><option value="sandalia">Sandália</option><option value="meia">Meia</option></select></label><label>Tamanho<input name="size" class="field" required maxlength="40" placeholder="M, 42 ou único"></label><label>Total recebido<input name="quantity" class="field" type="number" min="0" max="100000" step="1" required></label><button class="btn primary" ${opsReady?'':'disabled'}>Salvar quantidade</button></form>`;
         $('stockForm').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const item=f.get('item');const size=item==='meia'?'único':f.get('size').trim().toUpperCase();if(!size)return;writeOps('ultra75k_ops_stock',{item,size,quantity:Number(f.get('quantity'))},'item,size');};
       }else if(opsTab==='lots'){
-        view.innerHTML='<h3>Lotes e preços</h3><p class="muted">Cadastro de planejamento. Não altera automaticamente o site público nem o valor das inscrições existentes. Preços por atleta, em reais.</p>'+table(['Lote','Início','Fim','Solo','Equipe / atleta','Camisa extra','Sandália extra'],txtrow(opsLots.map(l=>[l.lot,l.start_date||'—',l.end_date||'—',money(l.solo_cents),money(l.team_cents),l.shirt_cents==null?'A definir':money(l.shirt_cents),l.sandal_cents==null?'A definir':money(l.sandal_cents)])))+`<form class="ops-form" id="lotForm"><label>Lote<input class="field" type="number" name="lot" min="1" step="1" required></label><label>Início<input class="field" type="date" name="start_date"></label><label>Fim<input class="field" type="date" name="end_date"></label>${[['solo_cents','Solo'],['team_cents','Equipe / atleta'],['shirt_cents','Camisa extra'],['sandal_cents','Sandália extra']].map(([n,l],i)=>`<label>${l}<input class="field" type="number" name="${n}" min="0" max="100000" step="0.01" ${i<2?'required':''}></label>`).join('')}<button class="btn primary" ${opsReady?'':'disabled'}>Salvar lote</button></form>`;
+        view.innerHTML='<h3>Lotes e preços</h3><p class="muted">Cadastro de planejamento. Não altera automaticamente o site público nem o valor das inscrições existentes. Novas inscrições recebem o valor registrado pela função de inscrição no Supabase. Preços por atleta, em reais.</p>'+table(['Lote','Início','Fim','Solo','Equipe / atleta','Camisa extra','Sandália extra'],txtrow(opsLots.map(l=>[l.lot,l.start_date||'—',l.end_date||'—',money(l.solo_cents),money(l.team_cents),l.shirt_cents==null?'A definir':money(l.shirt_cents),l.sandal_cents==null?'A definir':money(l.sandal_cents)])))+`<form class="ops-form" id="lotForm"><label>Lote<input class="field" type="number" name="lot" min="1" step="1" required></label><label>Início<input class="field" type="date" name="start_date"></label><label>Fim<input class="field" type="date" name="end_date"></label>${[['solo_cents','Solo'],['team_cents','Equipe / atleta'],['shirt_cents','Camisa extra'],['sandal_cents','Sandália extra']].map(([n,l],i)=>`<label>${l}<input class="field" type="number" name="${n}" min="0" max="100000" step="0.01" ${i<2?'required':''}></label>`).join('')}<button class="btn primary" ${opsReady?'':'disabled'}>Salvar lote</button></form>`;
         $('lotForm').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);let row={lot:Number(f.get('lot')),start_date:f.get('start_date')||null,end_date:f.get('end_date')||null};for(const n of ['solo_cents','team_cents','shirt_cents','sandal_cents'])row[n]=f.get(n)===''?null:Math.round(Number(f.get(n))*100);if(row.start_date&&row.end_date&&row.start_date>row.end_date){alert('Datas inválidas.');return;}if(opsLots.some(l=>l.lot===row.lot)&&!confirm('Atualizar os preços de planejamento deste lote?'))return;writeOps('ultra75k_ops_lots',row,'lot');};
       }else if(opsTab==='audit'){
         view.innerHTML='<h3>Histórico administrativo</h3><p class="muted">Últimas 200 alterações desde a instalação do SQL. Não recupera alterações anteriores.</p>'+table(['Data','Usuário (ID)','Módulo','Registro','Ação','Alterações'],txtrow(opsAudit.map(a=>[dateTime(a.happened_at),a.actor||'Sistema',a.entity,a.record_key,a.action,JSON.stringify(a.changes)])));
       }else{
         view.innerHTML='<h3>Exportações CSV para Excel</h3><p class="muted">Arquivos locais; sem CPF, telefone ou e-mail. Cronometragem inclui somente inscrições pagas; confira números de peito, documentação, categorias e percurso antes de enviar.</p><div class="ops-nav"><button class="btn" id="exportAthletes">Atletas</button><button class="btn" id="exportFinance">Financeiro</button><button class="btn" id="exportTiming" '+(opsReady?'':'disabled')+'>Cronometragem</button><button class="btn" id="exportKits" '+(opsReady?'':'disabled')+'>Kits</button></div>';
+        view.insertAdjacentHTML('afterbegin',`<section class="export-panel" aria-labelledby="fullExportTitle">
+          <h3 id="fullExportTitle">Cadastro completo dos atletas</h3>
+          <p class="muted">Consulta os registros mais recentes no Supabase e gera o arquivo no seu dispositivo. Não modifica inscrições nem pagamentos.</p>
+          <div class="export-filters">
+            <label>Pagamento<select id="fullExportStatus" class="field"><option value="">Todos, inclusive cancelados</option><option value="pending">Pendentes</option><option value="confirmed">Confirmados</option><option value="cancelled">Cancelados</option></select></label>
+            <label>Modalidade<select id="fullExportModality" class="field"><option value="">Todas as modalidades</option><option value="Solo">Solo</option><option value="Dupla">Dupla</option><option value="Trio">Trio</option><option value="Quarteto">Quarteto</option></select></label>
+          </div>
+          <div class="export-buttons">
+            <button type="button" data-full-export="xlsx" class="btn primary">Baixar Excel (.xlsx)<small>Atletas, inscrições, dados originais e kits</small></button>
+            <button type="button" data-full-export="pdf" class="btn">Baixar PDF<small>Relatório completo para arquivar ou imprimir</small></button>
+            <button type="button" data-full-export="json" class="btn">Baixar JSON<small>Registros originais do recorte selecionado</small></button>
+          </div>
+          <p class="privacy">Uso exclusivo da organização: inclui CPF, contatos e demais campos armazenados. Guarde em local privado. O JSON não substitui o backup do banco de dados.</p>
+          <p class="muted">Campos de endereço não preenchidos ficam vazios. A ficha pública atual registra cidade/UF do responsável.</p>
+          <div id="fullExportNotice" class="notice" role="status" aria-live="polite"></div>
+        </section>`);
+        bindFullExports();
         $('exportAthletes').onclick=()=>csv('atletas', ['Inscrição','Nº atleta','Nome','Equipe','Modalidade','Sexo','Idade','Pagamento'],athletes.filter(a=>regOf(a)).map(a=>[regOf(a).registration_number,a.athlete_number,a.full_name,regOf(a).team_name,registrationModality(regOf(a)),sexOf(a),ageOf(a),statusLabel(regOf(a).payment_status)]));
         $('exportFinance').onclick=()=>csv('financeiro',['Inscrição','Modalidade','Atletas','Valor nominal BRL','Status','Data pagamento'],registrations.map(r=>[r.registration_number,registrationModality(r),r.athlete_count,(Number(r.amount_due_cents||0)/100).toFixed(2).replace('.',','),statusLabel(r.payment_status),dateTime(r.paid_at)]));
         $('exportTiming').onclick=()=>csv('cronometragem',['Inscrição','Nº atleta','Peito','Nome','Equipe','Modalidade','Ordem na equipe','Sexo','Idade','Percurso','Documento conferido','Termo conferido'],confirmed.map(a=>[regOf(a).registration_number,a.athlete_number,meta(a).bib,a.full_name,regOf(a).team_name,registrationModality(regOf(a)),a.athlete_order,sexOf(a),ageOf(a),regOf(a).route_choice,meta(a).document_checked?'Sim':'Não',meta(a).terms_checked?'Sim':'Não']));
@@ -633,6 +658,313 @@
     async function writeOps(name,row,onConflict){if(!opsReady||opsBusy)return false;opsBusy=true;try{const {error}=await client.from(name).upsert(row,{onConflict});if(error)throw error;await loadOps();return true;}catch(err){alert('Não foi possível salvar: '+err.message);return false;}finally{opsBusy=false;}}
     document.querySelectorAll('[data-ops]').forEach(b=>b.onclick=()=>{opsTab=b.dataset.ops;renderOps();});
 
+    // V3.1: exportação somente local. Os cliques consultam dados atuais, nunca escrevem no banco.
+    let fullExportBusy = false;
+    const exportMissing = 'Não informado';
+    const exportTZ = 'America/Recife';
+    function exportWhen(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('pt-BR',{timeZone:exportTZ});
+    }
+    function exportDate(value) {
+      if (!value) return '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? dateOnly(value) : String(value);
+    }
+    function exportText(v) {
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'boolean') return v ? 'Sim' : 'Não';
+      if (typeof v === 'object') return JSON.stringify(v);
+      return String(v);
+    }
+    const exportAmount = r => r.amount_due_cents == null || r.amount_due_cents === '' || !Number.isFinite(Number(r.amount_due_cents)) ? '' : Number(r.amount_due_cents)/100;
+    function exportTri(v) { return v == null ? 'Não informado' : v === true ? 'Sim' : v === false ? 'Não' : exportText(v); }
+    function exportField(x,...names) { return firstValue(x,...names) ?? ''; }
+    const exportCpf = a => exportText(exportField(a,'cpf','CPF'));
+    const exportName = a => exportField(a,'full_name','name','nome','Nome completo');
+    const exportMobile = a => exportText(exportField(a,'whatsapp','WhatsApp','phone','telefone','Telefone'));
+    const exportEmail = a => exportField(a,'email','e-mail','E-mail');
+    const exportStatus = s => s == null || s === '' ? exportMissing : statusLabel(s);
+    function exportFilterValues() {
+      return {status:$('fullExportStatus').value, modality:$('fullExportModality').value};
+    }
+    function selectExportRecords(allRegs,allAthletes,allKits,filters) {
+      const regs = allRegs.filter(r=>(!filters.status||normalizedStatus(r.payment_status)===filters.status)&&(!filters.modality||norm(registrationModality(r))===norm(filters.modality)));
+      const ids = new Set(regs.map(r=>r.id));
+      const byReg = new Map(regs.map(r=>[r.id,r]));
+      const allSelected = !filters.status && !filters.modality;
+      const aa = allAthletes.filter(a=>allSelected || ids.has(a.registration_id));
+      aa.sort((a,b)=>Number(byReg.get(a.registration_id)?.registration_number||0)-Number(byReg.get(b.registration_id)?.registration_number||0)||Number(a.athlete_order||0)-Number(b.athlete_order||0)||keyOf(a).localeCompare(keyOf(b)));
+      regs.sort((a,b)=>Number(a.registration_number||0)-Number(b.registration_number||0)||String(a.id).localeCompare(String(b.id)));
+      const keys=new Set(aa.map(keyOf));
+      const kits=allKits.filter(k=>allSelected||keys.has(k.athlete_key));
+      const counts=new Map(); for(const a of aa) counts.set(a.registration_id,(counts.get(a.registration_id)||0)+1);
+      const issues=[];
+      for(const r of regs) if(r.athlete_count != null && Number(r.athlete_count)!==(counts.get(r.id)||0)) issues.push('Inscrição #'+r.registration_number+': '+r.athlete_count+' atleta(s) esperado(s), '+(counts.get(r.id)||0)+' localizado(s).');
+      if(aa.some(a=>!byReg.has(a.registration_id))) issues.push('Há atletas sem inscrição vinculada no recorte; foram preservados.');
+      if(kits.some(k=>!keys.has(k.athlete_key))) issues.push('Há conferências de kits sem atleta vinculado; foram preservadas nos dados brutos.');
+      return {regs,athletes:aa,kits,byReg,byKit:new Map(kits.map(k=>[k.athlete_key,k])),issues};
+    }
+    function exportRegistrationFields(r) {
+      return [
+        ['Nº inscrição',r.registration_number], ['ID inscrição',r.id],
+        ['Data da inscrição',exportWhen(r.created_at)], ['Modalidade',registrationModality(r)],
+        ['Equipe',exportField(r,'team_name','equipe','team')], ['Quantidade de atletas',r.athlete_count],
+        ['Valor total (R$)',exportAmount(r)], ['Status do pagamento',exportStatus(r.payment_status)],
+        ['Data do pagamento',exportWhen(r.paid_at)], ['Percurso',exportField(r,'route_choice','percurso','percursoEscolhido')],
+        ['Experiência',registrationExperience(r)],
+        ['Contato de emergência',exportField(r,'emergency_contact_name','emergencia')],
+        ['Telefone de emergência',exportText(exportField(r,'emergency_contact_phone','telefoneEmergencia'))],
+        ['Parentesco',exportField(r,'emergency_contact_relation','parentesco')],
+        ['Observações administrativas',r.admin_notes]
+      ];
+    }
+    function exportAthleteFields(a,r,m) {
+      return [
+        ['Nº inscrição',r.registration_number],['ID inscrição',a.registration_id],
+        ['Nº atleta',a.athlete_number],['ID atleta',a.id],['Ordem na equipe',a.athlete_order],
+        ['Responsável',exportTri(a.is_team_leader)],['Nome completo',exportName(a)],
+        ['CPF',exportCpf(a)],['Nascimento',exportDate(exportField(a,'birth_date','nascimento','Data de nascimento'))],
+        ['Idade em 04/04/2027',ageOf(a)],['Sexo',sexOf(a)],
+        ['WhatsApp',exportMobile(a)],['E-mail',exportEmail(a)],
+        ['Cidade',exportField(a,'city','cidade','Cidade')],['UF',exportField(a,'state','estado','Estado','uf','UF')],
+        ['Endereço',exportField(a,'address','endereco','endereço','Endereço','logradouro','rua')],
+        ['Número',exportText(exportField(a,'address_number','numero','número','Número'))],
+        ['Complemento',exportField(a,'complement','complemento','Complemento')],
+        ['Bairro',exportField(a,'neighborhood','bairro','Bairro')],['CEP',exportText(exportField(a,'postal_code','cep','CEP','zip_code'))],
+        ['Modalidade',r.id?registrationModality(r):''],['Equipe',exportField(r,'team_name','equipe','team')],
+        ['Pagamento',exportStatus(r.payment_status)],['Data da inscrição',exportWhen(r.created_at)],['Data do pagamento',exportWhen(r.paid_at)],
+        ['Percurso',exportField(r,'route_choice','percurso','percursoEscolhido')],
+        ['Contato de emergência',exportField(r,'emergency_contact_name','emergencia')],
+        ['Telefone de emergência',exportText(exportField(r,'emergency_contact_phone','telefoneEmergencia'))],
+        ['Parentesco',exportField(r,'emergency_contact_relation','parentesco')],
+        ['Camisa solicitada',exportField(a,'shirt_size','camisa','Tamanho da camisa')],
+        ['Sandália solicitada',exportText(exportField(a,'sandal_size','sandalia','Numeração da sandália'))],
+        ['Camisa aprovada',exportTri(m.shirt)],['Sandália aprovada',exportTri(m.sandal)],['Meia aprovada',exportTri(m.sock)],
+        ['Número de peito',exportText(m.bib)],['Kit entregue',exportTri(m.kit_delivered)],
+        ['Documento conferido',exportTri(m.document_checked)],['Termo conferido',exportTri(m.terms_checked)]
+      ];
+    }
+    function exportRawPairs(obj,prefix='') {
+      if(obj && typeof obj==='object' && !Array.isArray(obj)) {
+        const keys=Object.keys(obj);
+        if(!keys.length && prefix) return [[prefix,'{}']];
+        return keys.flatMap(k=>exportRawPairs(obj[k],prefix?prefix+'.'+k:k));
+      }
+      // JSON exato para arrays ou objetos; mantém nulos e os tipos de origem identificáveis.
+      return [[prefix,obj===null?'null':typeof obj==='object'?JSON.stringify(obj):typeof obj==='boolean'?String(obj):obj??'']];
+    }
+    function exportSheetFromFields(name,records,make,emptyFields) {
+      const header=emptyFields.map(x=>x[0]);
+      return {name,rows:[header,...records.map(record=>make(record).map(x=>x[1]??''))]};
+    }
+    function exportRawSheet(name,records,idField) {
+      const rows=[['Identificador','Campo original','Parte','Valor registrado']];
+      for(const record of records) for(const [path,val] of exportRawPairs(record)) {
+        const value=String(val??'');const pieces=Array.from(value);
+        for(let i=0;i<Math.max(1,pieces.length);i+=15000) rows.push([String(record[idField]??''),path,Math.floor(i/15000)+1,pieces.slice(i,i+15000).join('')]);
+      }
+      return {name,rows};
+    }
+    function exportWorkbookSheets(s,stamp,filters) {
+      const note = [
+        ['75K — Cadastro confidencial','Valor'],
+        ['Gerado em (Pernambuco)',exportWhen(stamp)], ['Filtro de pagamento',filters.status?statusLabel(filters.status):'Todos, inclusive cancelados'],
+        ['Filtro de modalidade',filters.modality||'Todas'],['Inscrições exportadas',s.regs.length],['Atletas exportados',s.athletes.length],
+        ['Financeiro','Somar apenas a coluna de valor na aba Inscrições; uma linha por inscrição.'],['Campos em branco','O campo não foi informado ou não existe no registro.'],
+        ['Endereço','Rua, número, bairro e CEP só aparecem quando foram armazenados; a ficha pública atual coleta cidade/UF do responsável.'],
+        ['Dados originais','Abas de campos originais preservam todos os campos armazenados, inclusive form_data.'],['Privacidade','Uso interno. Contém dados pessoais. Guarde em local privado e protegido.'],
+        ...s.issues.map(x=>['Atenção',x])
+      ];
+      return [
+        {name:'Resumo',rows:note},
+        exportSheetFromFields('Atletas',s.athletes,a=>exportAthleteFields(a,s.byReg.get(a.registration_id)||{},s.byKit.get(keyOf(a))||{}),exportAthleteFields({},{},{})),
+        exportSheetFromFields('Inscrições',s.regs,exportRegistrationFields,exportRegistrationFields({})),
+        exportRawSheet('Campos originais atletas',s.athletes,'id'),
+        exportRawSheet('Campos originais inscrições',s.regs,'id'),
+        exportRawSheet('Conferências de kits',s.kits,'athlete_key')
+      ];
+    }
+    const xlsxEncoder = new TextEncoder();
+    function xmlExport(v) {
+      // Excel interpreta _xNNNN_ como escape; protege sequências literais e caracteres inválidos em XML.
+      return exportText(v).replace(/_x[0-9a-f]{4}_/gi,m=>'_x005F_'+m.slice(1)).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,c=>'_x'+c.charCodeAt(0).toString(16).padStart(4,'0')+'_').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]);
+    }
+    function xlsxColumn(n) { let out='';for(n++;n>0;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out; }
+    function xlsxWorksheet(sheet) {
+      const rows=sheet.rows;
+      const cols=rows[0].length;
+      if(rows.length>1048576||cols>16384)throw new Error('O volume ultrapassa o limite de uma aba do Excel. Use filtros ou JSON.');
+      const end=xlsxColumn(cols-1)+Math.max(1,rows.length);
+      const widths=rows[0].map((h,i)=>Math.min(52,Math.max(13,String(h).length+3,...rows.slice(1,81).map(r=>Math.min(49,exportText(r[i]).length+2)))));
+      const contents=rows.map((row,ri)=>'<row r="'+(ri+1)+'">'+row.map((v,ci)=>{
+        const ref=xlsxColumn(ci)+(ri+1);
+        if(typeof v==='number'&&Number.isFinite(v)&&ri!==0) return '<c r="'+ref+'"'+(String(rows[0][ci]).includes('(R$)')?' s="2"':'')+'><v>'+v+'</v></c>';
+        const sv=exportText(v);
+        if(sv.length>32767)throw new Error('Um campo excede 32.767 caracteres. Use o JSON para preservar todos os dados.');
+        return '<c r="'+ref+'" t="inlineStr"'+(ri===0?' s="1"':'')+'><is><t xml:space="preserve">'+xmlExport(sv)+'</t></is></c>';
+      }).join('')+'</row>').join('');
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+end+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+contents+'</sheetData><autoFilter ref="A1:'+end+'"/></worksheet>';
+    }
+    const xlsxCrcTable = Uint32Array.from({length:256},(_,i)=>{let c=i;for(let b=0;b<8;b++)c=(c&1)?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});
+    function xlsxCrc(bytes) {let c=0xFFFFFFFF;for(const b of bytes)c=xlsxCrcTable[(c^b)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+    function zipStored(files) {
+      const local=[],central=[];let offset=0,centralSize=0,count=0;
+      for(const [name,text] of Object.entries(files)){
+        const n=xlsxEncoder.encode(name), data=xlsxEncoder.encode(text), crc=xlsxCrc(data);
+        if(offset+data.length+76+n.length>0xFFFFFFFF)throw new Error('Arquivo grande demais. Use filtros.');
+        const l=new Uint8Array(30+n.length), lv=new DataView(l.buffer);
+        lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(12,33,true);
+        lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,n.length,true);l.set(n,30);
+        const c=new Uint8Array(46+n.length),cv=new DataView(c.buffer);
+        cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(14,33,true);
+        cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);c.set(n,46);
+        local.push(l,data);central.push(c);offset+=l.length+data.length;centralSize+=c.length;count++;
+      }
+      const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,count,true);v.setUint16(10,count,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);
+      return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    }
+    function buildXlsx(s,stamp,filters) {
+      const sheets=exportWorkbookSheets(s,stamp,filters);
+      const NS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const P='http://schemas.openxmlformats.org/package/2006/relationships';
+      const M='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const files={
+        '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
+        '_rels/.rels':'<Relationships xmlns="'+P+'"><Relationship Id="rId1" Type="'+NS+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml':'<workbook xmlns="'+M+'" xmlns:r="'+NS+'"><bookViews><workbookView activeTab="1"/></bookViews><sheets>'+sheets.map((sh,i)=>'<sheet name="'+xmlExport(sh.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+        'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+P+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+NS+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+NS+'/styles" Target="styles.xml"/></Relationships>',
+        'xl/styles.xml':'<styleSheet xmlns="'+M+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF23372A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+      };
+      sheets.forEach((sh,i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=xlsxWorksheet(sh));
+      return zipStored(files);
+    }
+
+    // PDF direto, pesquisável/imprimível, com fonte WinAnsi (acentos em português).
+    // Caracteres fora dessa fonte são representados por seu código Unicode, sem descartá-los.
+    const pdfWinChars='€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+    function pdfSafe(v) {
+      return Array.from(exportText(v).replace(/\r\n?/g,'\n').replace(/\t/g,'    ')).map(c=>{
+        const u=c.codePointAt(0);
+        if(c==='\n'||(u>=32&&u<=126)||(u>=160&&u<=255)||pdfWinChars.includes(c))return c;
+        return '\\u{'+u.toString(16).toUpperCase()+'}';
+      }).join('');
+    }
+    function pdfHex(v) {return Array.from(v).map(c=>{const n=c.codePointAt(0), i=pdfWinChars.indexOf(c);return (i>=0?128+i:n).toString(16).padStart(2,'0');}).join('');}
+    function buildPdf(s,stamp,filters) {
+      const W=595.28,H=841.89,M=42, usable=W-2*M;
+      const ctx=document.createElement('canvas').getContext('2d');
+      function wrapped(value,size=10,bold=false,width=usable){
+        ctx.font=(bold?'bold ':'')+size+'px Arial';
+        const result=[];
+        for(const para of pdfSafe(value).split('\n')){
+          let line='';
+          for(const word of para.split(/ +/)){
+            const trial=line?line+' '+word:word;
+            if(ctx.measureText(trial).width<=width){line=trial;continue;}
+            if(line){result.push(line);line='';}
+            for(const ch of word){if(line&&ctx.measureText(line+ch).width>width){result.push(line);line='';}line+=ch;}
+          }
+          result.push(line);
+        }
+        return result;
+      }
+      const pages=[];let content=[],y=0,context='';
+      function text(line,x,yy,size=10,bold=false,color='0.11 0.15 0.13'){
+        content.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+color+' rg 1 0 0 1 '+x.toFixed(2)+' '+yy.toFixed(2)+' Tm <'+pdfHex(pdfSafe(line).replace(/\n/g,' '))+'> Tj ET');
+      }
+      function newPage(){
+        if(content.length)pages.push(content);
+        content=[];y=H-43;
+        content.push('0.15 0.24 0.18 rg '+M+' '+(H-37)+' '+usable.toFixed(2)+' 5 re f');
+        text('75K 2027 | Cadastro confidencial',M,y-17,16,true);
+        text('Uso interno — gerado em '+exportWhen(stamp)+' (PE)',M,y-34,9);
+        y-=61;
+        if(context){for(const l of wrapped(context+' — continuação',11,true)) {text(l,M,y,11,true);y-=15;}}
+      }
+      function ensure(space){if(y-space<57)newPage();}
+      function line(value,size=10,bold=false,x=M,width=usable){
+        for(const l of wrapped(value,size,bold,width)){ensure(size+5);text(l,x,y,size,bold);y-=size+4;}
+      }
+      function block(title,fields){
+        context='';ensure(58);context=pdfSafe(title);line(title,13,true);y-=3;
+        for(const [label,val] of fields)line(label+': '+(exportText(val)||'—'),10,false,M+5,usable-5);
+        y-=16;context='';
+      }
+      function rawFormFields(obj){return obj?.form_data==null?[]:exportRawPairs(obj.form_data).map(([k,v])=>['Ficha original · '+(k||'valor'),v]);}
+      newPage();
+      block('Resumo da exportação',[
+        ['Inscrições',s.regs.length],['Atletas',s.athletes.length],
+        ['Pagamento',filters.status?statusLabel(filters.status):'Todos, inclusive cancelados'],
+        ['Modalidade',filters.modality||'Todas'],
+        ['Observação','Valores do banco por inscrição. Campos vazios não foram informados. Endereço completo só consta se armazenado.'],
+        ['Atenção','Documento contém dados pessoais. Mantenha-o em local privado e protegido.'],
+        ...s.issues.map(v=>['Conferência',v])
+      ]);
+      const grouped=new Map();for(const a of s.athletes){const k=a.registration_id;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(a);}
+      for(const r of s.regs){
+        block('Inscrição #'+(r.registration_number??'—'),[...exportRegistrationFields(r).map(([k,v])=>[k,k==='Valor total (R$)'&&v!==''?money(Number(v)*100):v]),...rawFormFields(r)]);
+        for(const a of grouped.get(r.id)||[]){
+          const m=s.byKit.get(keyOf(a))||{};
+          block('Atleta — '+(exportName(a)||'Sem nome'),[...exportAthleteFields(a,r,m),...rawFormFields(a)]);
+        }
+      }
+      for(const a of s.athletes.filter(a=>!s.byReg.has(a.registration_id)))block('Atleta sem inscrição vinculada — '+(exportName(a)||'Sem nome'),[...exportAthleteFields(a,{},s.byKit.get(keyOf(a))||{}),...rawFormFields(a)]);
+      pages.push(content);
+      const objects=['', '<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+      const ids=[];
+      pages.forEach((commands,i)=>{
+        const pageId=objects.length,streamId=pageId+1;ids.push(pageId);
+        const data=[...commands,'BT /F1 9 Tf 0.35 0.4 0.37 rg 1 0 0 1 42 30 Tm <'+pdfHex('Confidencial | Página '+(i+1)+' de '+pages.length)+'> Tj ET'].join('\n');
+        objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+streamId+' 0 R >>','<< /Length '+data.length+' >>\nstream\n'+data+'\nendstream');
+      });
+      objects[2]='<< /Type /Pages /Count '+ids.length+' /Kids ['+ids.map(i=>i+' 0 R').join(' ')+'] >>';
+      let pdf='%PDF-1.4\n';const offsets=[0];
+      for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';}
+      const xref=pdf.length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+      return new Blob([pdf],{type:'application/pdf'});
+    }
+    function exportDownload(blob,filename){
+      const url=URL.createObjectURL(blob),a=document.createElement('a'); a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a); a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    }
+    async function runFullExport(kind){
+      if(fullExportBusy)return;
+      const filters=exportFilterValues();
+      const target=$('fullExportNotice');
+      if(!window.confirm('Este arquivo contém dados pessoais dos atletas. Confirme a exportação para uso interno da organização.'))return;
+      fullExportBusy=true;
+      const controls=[...document.querySelectorAll('[data-full-export]')];
+      controls.forEach(b=>b.disabled=true);
+      const report=(msg,type='info')=>{if(target.isConnected){target.className='notice '+type;target.textContent=msg;}};
+      try {
+        report('Consultando todos os registros autorizados no Supabase...');
+        const {data,error}=await client.auth.getSession();
+        if(error||!data?.session)throw new Error('Sessão encerrada. Entre novamente no painel.');
+        const userId=data.session.user.id;
+        await verifyAdmin();
+        const [regs,people,kits]=await Promise.all([readAll('ultra75k_registrations','id'),readAll('ultra75k_athletes','id'),readAll('ultra75k_ops_athlete','athlete_key')]);
+        const s=selectExportRecords(regs,people,kits,filters);
+        if(!s.regs.length&&!s.athletes.length&&!s.kits.length)throw new Error('Nenhum registro encontrado para os filtros selecionados.');
+        const stamp=new Date().toISOString();
+        const stampFile=stamp.replace(/[:.]/g,'-').slice(0,19)+'Z';
+        let blob;
+        if(kind==='xlsx')blob=buildXlsx(s,stamp,filters);
+        else if(kind==='pdf')blob=buildPdf(s,stamp,filters);
+        else if(kind==='json')blob=new Blob([JSON.stringify({format:'ultra75k-record-export-v1',exported_at:stamp,event:'75K-2027',filters,counts:{registrations:s.regs.length,athletes:s.athletes.length,kits:s.kits.length},warnings:s.issues,registrations:s.regs,athletes:s.athletes,kit_checks:s.kits},null,2)],{type:'application/json'});
+        else throw new Error('Formato desconhecido.');
+        const current=await client.auth.getSession();
+        if(current.error||!current.data?.session||current.data.session.user.id!==userId||!target.isConnected||$('dashboard').classList.contains('hidden'))throw new Error('Exportação interrompida. Entre novamente e abra Exportações.');
+        await verifyAdmin();
+        if(!target.isConnected||$('dashboard').classList.contains('hidden'))throw new Error('Exportação interrompida.');
+        exportDownload(blob,'75k-cadastro-confidencial-'+stampFile+'.'+kind);
+        report('Download solicitado: '+s.regs.length+' inscrição(ões), '+s.athletes.length+' atleta(s). '+(s.issues.length?'Atenção: '+s.issues.join(' '):'Guarde o arquivo em local privado.'),'success');
+      }catch(err){report('Não foi possível gerar o arquivo: '+err.message,'error');}
+      finally{fullExportBusy=false;document.querySelectorAll('[data-full-export]').forEach(b=>b.disabled=false);}
+    }
+    function bindFullExports(){
+      document.querySelectorAll('[data-full-export]').forEach(b=>{b.disabled=fullExportBusy;b.onclick=()=>runFullExport(b.dataset.fullExport);});
+    }
+    $('openExportBtn').addEventListener('click',()=>{opsTab='exports';renderOps();$('operations').scrollIntoView({behavior:'smooth',block:'start'});});
     async function init() {
       const { data, error } = await client.auth.getSession();
       if (error) {
